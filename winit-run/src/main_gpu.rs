@@ -9,8 +9,8 @@ use renderer_common::{PreviewType, TilesType, feature_layer_tags};
 use renderer_gpu::GpuRenderer;
 use renderer_gpu::render_config::RenderConfig;
 use renderer_gpu::wgpu_canvas::DefaultWgpuCanvas;
-use slint::wgpu_30::wgpu::{Features, Limits};
-use slint::wgpu_30::{WGPUConfiguration, WGPUSettings};
+use slint::wgpu_31::wgpu::{Features, Limits};
+use slint::wgpu_31::{WGPUConfiguration, WGPUSettings};
 use slint::{ComponentHandle, GraphicsAPI, PhysicalSize, RenderingState};
 use std::cmp::max;
 use std::process::Command;
@@ -18,6 +18,7 @@ use std::str::FromStr;
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 use geo_types::Point;
+use log::error;
 use wgpu::{Device, Instance};
 use url::Url;
 use map::tiles::shashlik_v1::ShashlikV1TileStore;
@@ -39,7 +40,7 @@ pub fn prepare() {
     wgpu_settings.device_required_limits.max_immediate_size = 4;
 
     slint::BackendSelector::new()
-        .require_wgpu_30(WGPUConfiguration::Automatic(wgpu_settings))
+        .require_wgpu_31(WGPUConfiguration::Automatic(wgpu_settings))
         .select()
         .expect("Unable to create Slint backend with WGPU based renderer-gpu");
 }
@@ -107,7 +108,7 @@ pub fn launch_internal(ui: &ShashlikUI, force_offline: bool) {
         .set_rendering_notifier(move |state, graphics_api: &GraphicsAPI| {
             match state {
                 RenderingState::RenderingSetup => match graphics_api {
-                    GraphicsAPI::WGPU30 { instance, device, queue , .. } => {
+                    GraphicsAPI::WGPU31 { instance, device, queue , .. } => {
                         let target_texture = device.create_texture(&wgpu::TextureDescriptor {
                             label: None,
                             size: wgpu::Extent3d {
@@ -122,6 +123,7 @@ pub fn launch_internal(ui: &ShashlikUI, force_offline: bool) {
                             usage: wgpu::TextureUsages::RENDER_ATTACHMENT
                                 | wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_SRC,
                             view_formats: &[],
+                            texture_binding_view_dimension: None,
                         });
 
                         if let Some(ui_weak) = ui_weak.upgrade() {
@@ -218,7 +220,8 @@ pub fn launch_internal(ui: &ShashlikUI, force_offline: bool) {
                         if GENERATE_INSTANCE_REPORT && let Some((_, instance)) = &device_instance
                             && last_report_time.elapsed() >= Duration::from_secs_f32(5.0) {
                             last_report_time = Instant::now();
-                            println!("instanceReport: {:?}", instance.generate_report());
+                            panic!("Generating report was removed!")
+                            // println!("instanceReport: {:?}", instance.generate_report());
                         }
                         let curr_pan_state = app.get_current_pan_state();
 
