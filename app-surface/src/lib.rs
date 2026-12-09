@@ -1,5 +1,5 @@
 use core::ops::Deref;
-use wgpu::{CurrentSurfaceTexture, Instance, Surface};
+use wgpu::{CurrentSurfaceTexture, Instance, QueueDescriptor, Surface};
 
 mod touch;
 pub use touch::*;
@@ -150,7 +150,7 @@ async fn create_iasdq_context(
     let format = prefered;
 
     // So, for mobile devices, we explicitly ask for non-SRGB format to prevent a double gamma correction
-    let format = if format.is_srgb() {
+    let format = if format.has_srgb_suffix() {
         format.remove_srgb_suffix()
     } else {
         format
@@ -220,6 +220,7 @@ async fn request_device(
                 required_features: adp_features,
                 required_limits: adapter.limits(),
                 // enabled since wgpu-text fork uses it
+                default_queue: QueueDescriptor::default(),
                 experimental_features: unsafe { wgpu::ExperimentalFeatures::enabled() },
                 memory_hints: wgpu::MemoryHints::Performance,
                 trace: wgpu::Trace::Off,
