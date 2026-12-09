@@ -11,9 +11,7 @@ use renderer_gpu::wgpu_canvas::DefaultWgpuCanvas;
 use std::thread::sleep;
 use std::time::Duration;
 use geo_types::Point;
-use wgpu::{
-    Device, DeviceDescriptor, Features, Label, Limits, MemoryHints, PowerPreference, Queue,
-};
+use wgpu::{Device, DeviceDescriptor, Features, Label, Limits, MemoryHints, PowerPreference, Queue, QueueDescriptor};
 use map::overlay::ShapeType;
 use map::route::RouteCosting;
 
@@ -49,6 +47,7 @@ fn main() {
             | wgpu::TextureUsages::TEXTURE_BINDING
             | wgpu::TextureUsages::COPY_SRC,
         view_formats: &[],
+        texture_binding_view_dimension: None,
     });
     let canvas = DefaultWgpuCanvas::new(queue.clone(), device.clone(), target_texture);
     let tiles_provider = DefaultTilesProvider::new(
@@ -136,6 +135,7 @@ async fn create_wgpu() -> (Device, Queue) {
         label: Label::from("HeadlessDeviceDescriptor"),
         required_features: Features::CLEAR_TEXTURE | Features::IMMEDIATES | Features::TEXTURE_COMPRESSION_BC,
         required_limits: Limits::downlevel_defaults(),
+        default_queue: QueueDescriptor::default(),
         experimental_features: Default::default(),
         memory_hints: MemoryHints::MemoryUsage,
         trace: Default::default(),
