@@ -85,6 +85,7 @@ fn create_texture_descriptor<'a>(texture_data: TextureData) -> wgpu::TextureDesc
         format: texture_data.format,
         usage: texture_data.usage,
         label: None,
-        view_formats: &[],
+        view_formats: &[], 
+        texture_binding_view_dimension: None,
     }
 }

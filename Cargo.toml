@@ -9,7 +9,7 @@ env_logger = "0.11.8"
 log = "0.4.35"
 pollster = "0.4.0"
 winit = { version = "0.30", features = ["android-native-activity"] }
-wgpu = "30.0.0"
+wgpu = "31.0.1"
 # lower glam version is required for splines
 glam = { version = "0.30.10", features = ["bytemuck"] }
 num = "0.4.3"
